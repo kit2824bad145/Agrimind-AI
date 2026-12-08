@@ -1,0 +1,56 @@
+"""Static agronomy knowledge: disease advice (keyed by PlantVillage-style class names) and an offline Q&A base for the chatbot.
+Advice is general guidance. Always follow the pesticide label and consult your local agriculture officer / KVK."""
+import re
+def norm(s): return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+_D = [  # key, crop, disease, cause, prevention;..., treatment;...
+ ("Tomato___Bacterial_spot", "Tomato", "Bacterial spot", "Xanthomonas bacteria spread by rain splash, infected seed and tools.", "Use certified seed; rotate with non-solanaceous crops for 2–3 years; avoid overhead irrigation; disinfect tools", "Remove infected leaves; copper-based bactericide sprays as per label; avoid working in wet fields"),
+ ("Tomato___Early_blight", "Tomato", "Early blight", "Alternaria solani fungus; favoured by warm, humid weather and stressed plants.", "Crop rotation; mulch to prevent soil splash; stake plants for airflow; balanced nutrition", "Remove lower infected leaves; protectant fungicide such as mancozeb or chlorothalonil as per label"),
+ ("Tomato___Late_blight", "Tomato", "Late blight", "Phytophthora infestans; spreads fast in cool, wet, foggy weather.", "Use resistant varieties; avoid overhead watering; wide spacing; destroy volunteer plants", "Act immediately: remove and destroy infected plants; use recommended fungicides (e.g. metalaxyl + mancozeb, cymoxanil) as per label"),
+ ("Tomato___Leaf_Mold", "Tomato", "Leaf mold", "Passalora fulva fungus; thrives at high humidity (>85%) in poorly ventilated crops.", "Improve ventilation; reduce humidity in polyhouses; avoid wetting foliage", "Remove affected leaves; apply label-recommended fungicide (e.g. chlorothalonil)"),
+ ("Tomato___Septoria_leaf_spot", "Tomato", "Septoria leaf spot", "Septoria lycopersici fungus carried on crop debris and splashing water.", "Clean up crop debris; rotate crops; mulch; avoid overhead irrigation", "Remove infected lower leaves; protectant fungicide (mancozeb/chlorothalonil) as per label"),
+ ("Tomato___Spider_mites Two-spotted_spider_mite", "Tomato", "Two-spotted spider mite", "Tetranychus urticae mites; explode in hot, dry weather.", "Avoid water stress; encourage natural predators; keep field weed-free", "Spray water on leaf undersides; neem oil or label-recommended miticide; avoid broad-spectrum insecticides that kill predators"),
+ ("Tomato___Target_Spot", "Tomato", "Target spot", "Corynespora cassiicola fungus; favoured by warm, humid, wet leaves.", "Rotate crops; prune for airflow; avoid overhead irrigation", "Remove infected leaves; label-recommended fungicide (e.g. chlorothalonil, azoxystrobin)"),
+ ("Tomato___Tomato_Yellow_Leaf_Curl_Virus", "Tomato", "Yellow leaf curl virus", "Virus spread by whiteflies (Bemisia tabaci).", "Use virus-tolerant varieties; yellow sticky traps; insect-proof nursery nets; remove weeds", "No cure: uproot and destroy infected plants; control whiteflies (neem oil, label-recommended insecticide)"),
+ ("Tomato___Tomato_mosaic_virus", "Tomato", "Tomato mosaic virus", "Virus spread by contact, tools, hands and infected seed.", "Use certified seed; wash hands and disinfect tools; control weeds; do not smoke/handle tobacco before touching plants", "No cure: remove and destroy infected plants; maintain hygiene"),
+ ("Potato___Early_blight", "Potato", "Early blight", "Alternaria solani fungus; stressed or nutrient-poor plants are more affected.", "Rotation; balanced fertiliser; certified seed tubers; irrigate without wetting foliage", "Protectant fungicide (mancozeb/chlorothalonil) as per label; remove severely infected foliage"),
+ ("Potato___Late_blight", "Potato", "Late blight", "Phytophthora infestans; spreads rapidly in cool, humid, rainy weather.", "Certified seed; resistant varieties; earthing up; destroy cull piles", "Spray recommended fungicides (metalaxyl + mancozeb, cymoxanil) immediately and repeat per label; destroy infected haulms before harvest"),
+ ("Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot", "Maize", "Gray leaf spot", "Cercospora zeae-maydis fungus; residue-borne, favoured by warm humid weather.", "Rotate crops; tillage to bury residue; resistant hybrids; avoid dense planting", "Foliar fungicide (strobilurin/triazole) if severe, as per label"),
+ ("Corn_(maize)___Common_rust_", "Maize", "Common rust", "Puccinia sorghi fungus; spores blown by wind in cool, humid weather.", "Resistant hybrids; timely sowing", "Fungicide (e.g. propiconazole) only if severe and early, as per label"),
+ ("Corn_(maize)___Northern_Leaf_Blight", "Maize", "Northern leaf blight", "Exserohilum turcicum fungus; moderate temperatures and long leaf-wet periods.", "Resistant hybrids; rotation; bury residue", "Foliar fungicide at early symptoms as per label"),
+ ("Rice___Blast", "Rice", "Rice blast", "Magnaporthe oryzae fungus; high nitrogen and humid, cloudy weather favour it.", "Resistant varieties; avoid excess nitrogen; seed treatment; balanced water management", "Label-recommended fungicide (e.g. tricyclazole) at early stage; split nitrogen"),
+ ("Rice___Brown_spot", "Rice", "Brown spot", "Bipolaris oryzae fungus; linked to nutrient-poor soil and water stress.", "Balanced fertilisation (K, Si); seed treatment; avoid drought stress", "Label-recommended fungicide (e.g. mancozeb); correct nutrient deficiency"),
+ ("Rice___Bacterial_leaf_blight", "Rice", "Bacterial leaf blight", "Xanthomonas oryzae; spreads through flood water and wounds, worse after storms.", "Resistant varieties; avoid excess nitrogen; drain field; clean bunds", "No effective chemical cure; drain and avoid nitrogen top-dressing; copper-based spray as locally advised"),
+ ("Cotton___Leaf_curl", "Cotton", "Cotton leaf curl virus", "Virus transmitted by whiteflies.", "Tolerant varieties; early sowing; control whiteflies and weeds", "Remove infected plants early; manage whitefly per local advisory"),
+ ("Cotton___Bacterial_blight", "Cotton", "Bacterial blight", "Xanthomonas citri pv. malvacearum; spread by rain, infected seed.", "Acid-delinted certified seed; resistant varieties; rotation", "Copper-based spray with streptocycline as locally advised"),
+]
+DISEASE = {norm(k): {"crop": c, "disease": d, "cause": ca, "prevention": [x.strip() for x in pv.split(";")], "treatment": [x.strip() for x in tr.split(";")]} for k, c, d, ca, pv, tr in _D}
+def disease_info(cls):
+    k = norm(cls)
+    if k in DISEASE: return {**DISEASE[k], "healthy": False}
+    crop, _, name = cls.partition("___"); crop = crop.replace("_", " ").strip()
+    if "healthy" in k: return {"crop": crop, "disease": "Healthy", "healthy": True, "cause": "No disease detected.", "prevention": ["Keep scouting weekly", "Maintain balanced nutrition and irrigation", "Practise crop rotation and field hygiene"], "treatment": ["No treatment needed"]}
+    return {"crop": crop, "disease": name.replace("_", " ") or cls, "healthy": False, "cause": "Detailed notes for this class are not in the local knowledge base.", "prevention": ["Remove infected plant parts", "Improve airflow and field hygiene"], "treatment": ["Consult your local agriculture officer / KVK for a confirmed diagnosis and recommended treatment"]}
+
+# Offline chatbot knowledge (used only when no LLM API key is configured)
+QA = [
+ (["irrigat", "water", "நீர்", "பாசன"], "Irrigate based on crop stage and soil: most crops need water at germination, flowering and grain/fruit filling. Water early morning or evening, avoid waterlogging, and use drip/mulching where possible to save water. Check soil moisture 5–10 cm deep before irrigating.",
+  "பயிர் வளர்ச்சி நிலை மற்றும் மண்ணைப் பொறுத்து நீர் பாய்ச்சவும். முளைப்பு, பூக்கும் மற்றும் காய்/தானியம் நிரம்பும் நிலைகளில் நீர் அவசியம். காலை அல்லது மாலையில் நீர் பாய்ச்சவும்; நீர் தேங்குவதைத் தவிர்க்கவும்; சொட்டு நீர் மற்றும் மூடாக்கு பயன்படுத்தினால் நீர் சேமிக்கலாம்."),
+ (["fertili", "urea", "npk", "உரம்"], "Base fertiliser on a soil test. Apply phosphorus and potash at sowing, and split nitrogen (urea) into 2–3 doses. Add farmyard manure or compost to improve soil. Over-applying nitrogen causes weak, disease-prone plants.",
+  "மண் பரிசோதனையின் அடிப்படையில் உரமிடவும். விதைப்பின்போது பாஸ்பரஸ், பொட்டாஷ் இடவும்; தழைச்சத்தை (யூரியா) 2–3 முறையாகப் பிரித்து இடவும். தொழுவுரம்/கம்போஸ்ட் சேர்க்கவும். அதிக தழைச்சத்து நோய் பாதிப்பை அதிகரிக்கும்."),
+ (["blast", "paddy", "rice", "நெல்", "குலைநோய்"], "Rice blast shows spindle-shaped grey-centred spots. Avoid excess nitrogen, use resistant varieties, treat seed, and use a label-recommended fungicide (e.g. tricyclazole) at early symptoms. Confirm with your local agriculture officer.",
+  "நெல் குலைநோயில் கண் வடிவ சாம்பல் நிறப் புள்ளிகள் தோன்றும். அதிக தழைச்சத்தைத் தவிர்க்கவும், எதிர்ப்புத் திறன் ரகங்களைப் பயன்படுத்தவும், விதை நேர்த்தி செய்யவும், ஆரம்பத்தில் பரிந்துரைக்கப்பட்ட பூஞ்சைக்கொல்லியைப் பயன்படுத்தவும். உள்ளூர் வேளாண் அலுவலரிடம் உறுதிப்படுத்தவும்."),
+ (["blight", "tomato", "potato", "தக்காளி", "உருளை", "கருகல்"], "Blights spread in humid, wet weather. Remove infected leaves, avoid overhead irrigation, space plants for airflow, rotate crops, and use label-recommended fungicides early. Upload a leaf photo in Disease Detection for a diagnosis.",
+  "கருகல் நோய்கள் ஈரப்பதமான வானிலையில் பரவும். பாதிக்கப்பட்ட இலைகளை அகற்றவும், மேலிருந்து நீர்ப்பாய்ச்சுவதைத் தவிர்க்கவும், இடைவெளி விடவும், பயிர்ச்சுழற்சி செய்யவும், ஆரம்பத்திலேயே பரிந்துரைக்கப்பட்ட பூஞ்சைக்கொல்லியைப் பயன்படுத்தவும்."),
+ (["ph", "acid", "lime", "soil", "மண்", "அமில"], "Most crops prefer pH 6.0–7.5. For acidic soil use agricultural lime (after a lime-requirement test); for alkaline soil use gypsum and organic matter. Test soil every 2–3 years.",
+  "பெரும்பாலான பயிர்களுக்கு pH 6.0–7.5 ஏற்றது. அமில மண்ணுக்கு சுண்ணாம்பு (பரிசோதனைக்குப் பின்), காரமண்ணுக்கு ஜிப்சம் மற்றும் இயற்கை எருக்களைப் பயன்படுத்தவும். 2–3 ஆண்டுகளுக்கு ஒருமுறை மண் பரிசோதனை செய்யவும்."),
+ (["pest", "insect", "aphid", "whitefly", "பூச்சி"], "Use integrated pest management: scout regularly, use yellow sticky traps and pheromone traps, spray neem oil (5 ml/L) for soft-bodied pests, protect natural enemies, and use chemicals only when needed, exactly as per the label.",
+  "ஒருங்கிணைந்த பூச்சி மேலாண்மையைப் பின்பற்றவும்: அடிக்கடி கண்காணிக்கவும், மஞ்சள் ஒட்டுப்பொறி/இனக்கவர்ச்சிப் பொறி வைக்கவும், வேப்ப எண்ணெய் (5 மிலி/லிட்டர்) தெளிக்கவும், தேவையான போது மட்டும் மருந்துகளை லேபிள் அறிவுரைப்படி பயன்படுத்தவும்."),
+ (["rotation", "மாற்று", "சுழற்சி"], "Rotate cereals with legumes (e.g. rice → pulses, maize → groundnut) to break pest/disease cycles and restore nitrogen. Avoid growing the same family on the same plot in consecutive seasons.",
+  "தானியப் பயிர்களை பயறு வகைகளுடன் சுழற்சி செய்யவும் (நெல் → உளுந்து/பயறு). இது பூச்சி நோய் சுழற்சியை உடைத்து மண் வளத்தை மேம்படுத்தும்."),
+]
+def offline_answer(q, lang):
+    ql = q.lower()
+    for keys, en, ta in QA:
+        if any(k in ql for k in keys): return ta if lang == "ta" else en
+    return ("இந்த கேள்விக்கான பதில் ஆஃப்லைன் தரவுத்தளத்தில் இல்லை. முழு AI பதில்களுக்கு ANTHROPIC_API_KEY அமைக்கவும்; அல்லது நீர்ப்பாசனம், உரம், நோய், பூச்சி, மண் pH பற்றிக் கேளுங்கள்." if lang == "ta" else
+            "I don't have an offline answer for that. Set an ANTHROPIC_API_KEY for full AI answers, or ask about irrigation, fertiliser, diseases, pests, soil pH or crop rotation.")

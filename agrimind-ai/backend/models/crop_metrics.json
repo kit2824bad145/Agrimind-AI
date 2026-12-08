@@ -1,0 +1,16 @@
+{
+ "source": "REFERENCE data (generated from typical crop requirement ranges) - not a real field dataset",
+ "selected_model": "Random Forest",
+ "selection": "best validation accuracy",
+ "validation_accuracy": {
+  "Random Forest": 0.9613636363636363,
+  "Hist Gradient Boosting": 0.9553030303030303
+ },
+ "test_accuracy": 0.9590909090909091,
+ "test_top3_accuracy": 1.0,
+ "test_macro_f1": 0.9592352874188342,
+ "n_train": 3960,
+ "n_val": 1320,
+ "n_test": 1320,
+ "n_classes": 22
+}

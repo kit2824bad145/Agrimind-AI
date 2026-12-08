@@ -1,0 +1,16 @@
+{
+ "source": "REFERENCE data (generated from typical agronomic response curves) - not real farm records",
+ "selected_model": "Hist Gradient Boosting",
+ "selection": "lowest validation MAE",
+ "validation_mae": {
+  "Random Forest": 0.9863587564002112,
+  "Hist Gradient Boosting": 0.6934963638992574
+ },
+ "test_r2": 0.9807531509223018,
+ "test_mae_t_ha": 0.7980316747876417,
+ "ratio_p10": 0.7450838440486581,
+ "ratio_p90": 1.2580226075420446,
+ "n_train": 8640,
+ "n_val": 2880,
+ "n_test": 2880
+}

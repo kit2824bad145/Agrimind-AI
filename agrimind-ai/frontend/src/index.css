@@ -1,0 +1,10 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+body { background: #F2F8F3; color: #0F2A1D; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.card { @apply rounded-2xl border bg-white p-5 shadow-sm; border-color: #DDEBDF; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition disabled:opacity-50; }
+.btn-primary { @apply btn text-white shadow-md shadow-green-700/20 hover:brightness-110; background: linear-gradient(135deg, #16A34A, #15803D); }
+.btn-ghost { @apply btn border bg-white hover:bg-green-50; border-color: #CFE3D3; color: #166534; }
+.input { @apply w-full rounded-xl border bg-white px-3 py-2.5 text-sm outline-none transition focus:ring-2 focus:ring-green-500/40; border-color: #CFE3D3; }
+.label { @apply mb-1 block text-xs font-semibold; color: #3F5F4A; }
+.fade { animation: fade .35s ease both; } @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.spin { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }

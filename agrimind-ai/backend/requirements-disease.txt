@@ -1,0 +1,2 @@
+# Only needed for the leaf-disease CNN (training + inference). Needs Python 3.9-3.12.
+tensorflow
